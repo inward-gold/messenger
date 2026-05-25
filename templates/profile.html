@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Golden Message - Profile</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Your Profile</h1>
+        <form method="POST" enctype="multipart/form-data">
+            <label>Username:</label>
+            <input type="text" name="username" value="{{ user.username }}" required>
+            <label>Profile Photo:</label>
+            <input type="file" name="profile_photo" accept="image/*">
+            <button type="submit">Save Changes</button>
+        </form>
+        <p><a href="/chat">Back to Chat</a></p>
+    </div>
+</body>
+</html>

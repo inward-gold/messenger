@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Golden Message - Chat</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+    <div class="chat-container">
+        <!-- Боковая панель -->
+        <div class="sidebar">
+            <div class="user-info">
+                <div class="user-avatar">
+                    {% if current_user.profile_photo %}
+                        <img src="/static/profile_photos/{{ current_user.profile_photo }}" alt="avatar" class="avatar">
+                    {% else %}
+                        <div class="avatar-placeholder">👤</div>
+                    {% endif %}
+                </div>
+                <div class="user-details">
+                    <span class="username">{{ current_user.username }}</span>
+                    <span class="phone">{{ current_user.phone }}</span>
+                </div>
+                <div class="actions">
+                    <button id="new-group-btn" class="action-icon" title="Create group">➕</button>
+                    <a href="/profile" class="action-icon" title="Profile">⚙️</a>
+                    <button id="theme-toggle" class="action-icon" title="Switch theme">🌙</button>
+                    <a href="/logout" class="action-icon" title="Logout">🚪</a>
+                </div>
+            </div>
+
+            <!-- Вкладки: личные чаты / группы -->
+            <div class="tabs">
+                <button id="tab-users" class="tab active">Contacts</button>
+                <button id="tab-groups" class="tab">Groups</button>
+            </div>
+
+            <!-- Список контактов (пользователи) -->
+            <div id="users-list" class="chat-list">
+                <ul>
+                    {% for user in users %}
+                        <li data-id="{{ user.id }}" data-type="user" data-name="{{ user.username }}" data-phone="{{ user.phone }}" data-photo="{{ user.profile_photo }}">
+                            <div class="contact-avatar">
+                                {% if user.profile_photo %}
+                                    <img src="/static/profile_photos/{{ user.profile_photo }}" class="avatar-small">
+                                {% else %}
+                                    <span class="avatar-placeholder-small">👤</span>
+                                {% endif %}
+                            </div>
+                            <div class="contact-info">
+                                <div class="contact-name">{{ user.username }}</div>
+                                <div class="contact-phone">{{ user.phone }}</div>
+                            </div>
+                            <div class="contact-status offline"></div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <!-- Список групп -->
+            <div id="groups-list" class="chat-list" style="display: none;">
+                <ul>
+                    {% for group in groups %}
+                        <li data-id="{{ group.id }}" data-type="group" data-name="{{ group.name }}" data-avatar="{{ group.avatar }}">
+                            <div class="contact-avatar">
+                                {% if group.avatar %}
+                                    <img src="/static/uploads/{{ group.avatar }}" class="avatar-small">
+                                {% else %}
+                                    <span class="avatar-placeholder-small">👥</span>
+                                {% endif %}
+                            </div>
+                            <div class="contact-info">
+                                <div class="contact-name">{{ group.name }}</div>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+                <button id="create-group-btn" class="create-group-btn">+ Create new group</button>
+            </div>
+        </div>
+
+        <!-- Основная область чата -->
+        <div class="main">
+            <div class="chat-header">
+                <div id="chat-title">Select a chat</div>
+                <div id="chat-status"></div>
+            </div>
+            <div class="messages" id="messages"></div>
+            <div id="typing-indicator" class="typing-indicator"></div>
+            <div class="input-area">
+                <button id="emoji-button" class="emoji-button" title="Emojis">😀</button>
+                <div id="emoji-picker" class="emoji-picker"></div>
+                <button id="attach-file-btn" class="attach-btn" title="Attach file">📎</button>
+                <button id="voice-record-btn" class="voice-btn" title="Voice message">🎙️</button>
+                <input type="text" id="message-input" placeholder="Type a message...">
+                <button id="send-btn" class="send-btn">Send</button>
+                <input type="file" id="file-input" style="display: none;">
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно создания группы -->
+    <div id="group-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Create new group</h2>
+            <input type="text" id="group-name" placeholder="Group name">
+            <div id="group-members-select">
+                <h3>Select members</h3>
+                <div id="members-list">
+                    {% for user in users %}
+                        <label>
+                            <input type="checkbox" value="{{ user.id }}"> {{ user.username }} ({{ user.phone }})
+                        </label><br>
+                    {% endfor %}
+                </div>
+            </div>
+            <button id="create-group-submit">Create</button>
+        </div>
+    </div>
+
+    <script>
+        window.currentUser = {
+            id: {{ current_user.id }},
+            username: "{{ current_user.username }}",
+            phone: "{{ current_user.phone }}",
+            photo: "{{ current_user.profile_photo }}"
+        };
+    </script>
+    <script src="/static/script.js"></script>
+</body>
+</html>
